@@ -2815,8 +2815,8 @@ enabled."))
 (use-package corfu-terminal
   :ensure nil
   :defer t
-  :unless (and (version< emacs-version "31")
-               (display-graphic-p))
+  :when (and (version< emacs-version "31")
+             (not (display-graphic-p)))
 
   :after
   (:all corfu)
