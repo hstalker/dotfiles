@@ -101,11 +101,6 @@
      :host github
      :repo "ljos/jq-mode"))
   (straight-use-package
-   '(toml-mode
-     :type git
-     :host github
-     :repo "dryman/toml-mode.el"))
-  (straight-use-package
    '(go-mode
      :type git
      :host github
@@ -373,11 +368,6 @@
      :type git
      :host github
      :repo "oantolin/embark"))
-  (straight-use-package
-   '(json-mode
-     :type git
-     :host github
-     :repo "joshwnj/json-mode"))
   (straight-use-package
    '(magit
      :type git
@@ -2118,10 +2108,8 @@ arbitrary depth.")
   :defer t
 
   ;; prefer `dockerfile-ts-mode'
-  :when (and (fboundp 'treesit-available-p)
-             (treesit-available-p)
-             (treesit-language-available-p 'dockerfile)
-             (version< emacs-version "29.1"))
+  :when (or (version< emacs-version "29.1")
+            (not (treesit-language-available-p 'dockerfile)))
 
   :config
   ;; Allow the use to put a file-local variable specifying the image name.
@@ -2148,23 +2136,11 @@ arbitrary depth.")
   :defer t
 
   :after
-  (:any json-mode json-ts-mode)
+  (:any js-json-mode json-ts-mode)
 
   :bind
   (:map json-ts-mode-map
-        ("C-c C-j" ("JQ (Interactive)" . jq-interactively)))
-  (:map json-mode-map
         ("C-c C-j" ("JQ (Interactive)" . jq-interactively))))
-
-(use-package toml-mode
-  :ensure nil
-  :defer t
-
-  ;; prefer `toml-ts-mode'
-  :when (and (fboundp 'treesit-available-p)
-             (treesit-available-p)
-             (treesit-language-available-p 'toml)
-             (version< emacs-version "29.1")))
 
 ;; Dim non-focused windows for clarity. This seems to cause massive terminal
 ;; slow-down when changing active window, so I might eventually remove it.
@@ -3110,20 +3086,16 @@ when displayed in the margin."))
   :defer t
 
   ;; prefer `cmake-ts-mode'
-  :when (and (fboundp 'treesit-available-p)
-             (treesit-available-p)
-             (treesit-language-available-p 'cmake)
-             (version< emacs-version "29.1")))
+  :when (or (version< emacs-version "29.1")
+            (not (treesit-language-available-p 'cmake))))
 
 (use-package yaml-mode
   :ensure nil
   :defer t
 
   ;; prefer `yaml-ts-mode'
-  :when (and (fboundp 'treesit-available-p)
-             (treesit-available-p)
-             (treesit-language-available-p 'yaml)
-             (version< emacs-version "29.1")))
+  :when (or (version< emacs-version "29.1")
+            (not (treesit-language-available-p 'yaml))))
 
 (use-package csv-mode
   :ensure nil
@@ -3134,10 +3106,8 @@ when displayed in the margin."))
   :defer t
 
   ;; prefer `lua-ts-mode'
-  :when (and (fboundp 'treesit-available-p)
-             (treesit-available-p)
-             (treesit-language-available-p 'lua)
-             (version< emacs-version "30.1"))
+  :when (or (version< emacs-version "30.1")
+            (not (treesit-language-available-p 'lua)))
 
   :custom
   (lua-indent-level 2))
@@ -3149,7 +3119,6 @@ when displayed in the margin."))
   :mode
   ;; We assume we want GFM flavor for readmes
   ("README\\.md\\'" . gfm-mode))
-
 
 (use-package restclient
   :ensure nil
@@ -3443,16 +3412,6 @@ dispatch."))
 
   :after
   (:all embark consult))
-
-(use-package json-mode
-  :ensure nil
-  :defer t
-
-  ;; prefer `json-ts-mode'
-  :when (and (fboundp 'treesit-available-p)
-             (treesit-available-p)
-             (treesit-language-available-p 'json)
-             (version< emacs-version "29.1")))
 
 (use-package flycheck
   :ensure nil
