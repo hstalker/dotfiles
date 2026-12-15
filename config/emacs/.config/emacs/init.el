@@ -333,10 +333,16 @@
      :host github
      :repo "mhayashi1120/Emacs-wgrep"))
   (straight-use-package
-   '(vterm
+   '(ghostel
      :type git
      :host github
-     :repo "akermu/emacs-libvterm"))
+     :repo "dakra/ghostel"))
+  (straight-use-package
+   '(ghostel-consult
+     :type git
+     :host github
+     :repo "dakra/ghostel"
+     :files ("extensions/consult-ghostel/consult-ghostel.el")))
   (straight-use-package
    '(flycheck
      :type git
@@ -2722,7 +2728,7 @@ since it'll break GUI emacsclient."
   :defer t
 
   :hook
-  ((shell-mode term-exec eshell-mode vterm-mode)
+  ((shell-mode term-exec eshell-mode ghostel-mode)
    . hgs--with-editor-export-editor)
 
   :bind
@@ -3232,10 +3238,23 @@ snake_case, Snake_Case, camelCase, PascalCase, and UPPER_CASE."
    nil
    "Don't apply changes regardless of whether the buffer is read-only."))
 
-(use-package vterm
+(use-package ghostel
   :ensure nil
   :defer t
-  :when hgs-has-dynamic-module-support)
+  :when hgs-has-dynamic-module-support
+
+  :hook
+  (ghostel-mode . ghostel-ime-mode)
+
+  :custom
+  (ghostel-module-directory nil "Install dynamic module into ghostel package
+directory"))
+
+(use-package consult-ghostel
+  :ensure nil
+  :defer t
+  :after
+  (:all consult ghostel))
 
 (use-package puni
   :ensure nil
@@ -3248,7 +3267,7 @@ snake_case, Snake_Case, camelCase, PascalCase, and UPPER_CASE."
   :hook
   ;; TODO: Consider whether to enable in all text/prog modes
   ((scheme-mode lisp-mode emacs-lisp-mode) . puni-mode)
-  ((shell-mode term-mode vterm-mode) . puni-disable-puni-mode)
+  ((shell-mode term-mode ghostel-mode) . puni-disable-puni-mode)
 
   :bind
   (:map puni-mode-map
