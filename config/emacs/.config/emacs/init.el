@@ -2900,8 +2900,8 @@ Combines dabbrev/elisp completion followed by dict/file fallback."
   :demand t
   ;; treesit.el is an integrated part of emacs >= 29
   :when (and (fboundp 'treesit-available-p)
-             (treesit-available-p))
-
+             (treesit-available-p)
+             (version< emacs-version "31.1"))
   :diminish
   global-treesit-auto-mode
 
@@ -2911,6 +2911,22 @@ Combines dabbrev/elisp completion followed by dict/file fallback."
 
   :custom
   (treesit-auto-install 'prompt "Ask to install grammars."))
+
+(use-package treesit
+  :ensure nil
+  :demand t
+  ;; From 31.1, treesit.el supports automatic activation & installation of
+  ;; `*-ts-mode's and grammars respectively
+  :when (and (fboundp 'treesit-available-p)
+             (treesit-available-p)
+             (version<= "31.1" emacs-version))
+
+  :custom
+  (treesit-enabled-modes t "Enable `*-ts-mode' by default for all applicable
+major modes.")
+  (treesit-auto-install-grammar 'ask "Prompt on demand to install missing
+treesitter grammars."))
+
 
 ;; Modern C/C++ modes
 (use-package c-ts-mode
