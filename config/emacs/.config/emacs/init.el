@@ -275,6 +275,7 @@
      :host github
      :repo "justbur/emacs-which-key"))
   (straight-use-package
+   ;; Built-in from Emacs 31.1 (`windows-x') mode replaces it from Emacs 31.1
    '(transpose-frame
      :type git
      :host github
@@ -3072,11 +3073,21 @@ when displayed in the margin."))
 (use-package transpose-frame
   :ensure nil
   :defer t
+  ;; In newer Emacs, we can use `window-layout-transpose' (C-x w t) to perform
+  ;; the equivalent
+  :when (version< emacs-version "31.1")
 
   :bind
   (:map global-map
-        ("C-c <up>" ("Transpose windows" . transpose-frame))
-        ("C-c <down>" ("Rotate windows" . rotate-frame-clockwise))))
+        ("C-x w f <up>" ("Flip frame vertically" . flip-frame))
+        ("C-x w f <down>" ("Flip frame vertically" . flip-frame))
+        ("C-x w f <left>" ("Flip frame horizontally" . flop-frame))
+        ("C-x w f <right>" ("Flop frame horizontally" . flop-frame))
+        ("C-x w t" ("Transpose windows" . transpose-frame))
+        ("C-c w r <left>"
+         ("Rotate windows anticlockwise" . rotate-frame-anticlockwise))
+        ("C-c w r <right>"
+         ("Rotate windows clockwise" . rotate-frame-clockwise))))
 
 (use-package rainbow-delimiters
   :ensure nil
