@@ -12,6 +12,7 @@
 
 ;; Configure Straight
 (defvar straight-base-dir hgs-emacs-data-directory)
+(defvar straight-build-dir "build")
 (defvar straight-repository-branch
   "main"
   "Use master instead of develop for stability.")
@@ -28,6 +29,9 @@
 (defvar straight-use-package-by-default
   nil
   "We don't want use-package integration by default.")
+(defvar straight-use-version-specific-build-dir
+  nil
+  "We don't want to segregate our build directories by Emacs version.")
 (defvar straight-fix-flycheck
   nil
   "Don't install a workaround for a problem with flycheck.")
@@ -60,9 +64,11 @@ effect.")
   "Bootstrap necessary package management libraries."
   (let ((bootstrap-progress
          (make-progress-reporter "Bootstrapping straight..." 0 2)))
-    (let* ((bootstrap-file (concat straight-base-dir
-                                   "straight/repos/straight.el/bootstrap.el"))
-           (bootstrap-version 5)
+    (let* ((bootstrap-file
+            (concat (or (bound-and-true-p straight-base-dir)
+                        user-emacs-directory)
+                    "straight/repos/straight.el/bootstrap.el"))
+           (bootstrap-version 7)
            (repo "radian-software/straight.el")
            (bootstrap-branch "develop")
            (bootstrap-protocol "https"))
