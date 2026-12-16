@@ -24,7 +24,7 @@
    (expand-file-name hgs-emacs-cache-directory)))
 
 (hgs-enable-new-frame-setup)
-(hgs-fix-tls)
+(hgs-setup-tls)
 
 (customize-set-variable 'custom-file
                         (concat hgs-emacs-config-directory
@@ -3557,10 +3557,9 @@ hostname after emacs 25."))
   (daemons-always-sudo nil "Don't always sudo on daemon commands")
   (daemons-systemd-is-user t "Run systemd commands in user mode"))
 
-(load-if-exists (concat hgs-emacs-config-directory
-                        "init-local"))
+(load (concat hgs-emacs-config-directory "init-local") 'noerror)
 
-(load-if-exists custom-file)
+(load custom-file 'noerror)
 
 ;; Unneeded, but to silence linting
 ;; (provide 'init)

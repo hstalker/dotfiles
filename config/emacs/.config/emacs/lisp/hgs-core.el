@@ -132,51 +132,39 @@ These hook function take the frame being created as an argument."
   :type 'hook
   :group 'personal)
 
-(defmacro load-if-exists (file-path &optional nomessage nosuffix must-suffix)
-  "Load file at `FILE-PATH' if it exists.
-`NOMESSAGE', `NOSUFFIX', and `MUST-SUFFIX' are transparently
-passed through to the underlying 'load' call."
-  `(load ,file-path 'noerror ,nomessage ,nosuffix ,must-suffix))
-
-(defun hgs-fix-tls ()
-  "Fix up TLS settings to be more secure.
+(defun hgs-setup-tls ()
+  "Setup up TLS settings to be more secure.
 Emacs is basically a giant insecure Lisp REPL. Better security
 cannot hurt. Ideally this should be run before we do *anything*
 else significant - especially downloading packages."
-  (when (gnutls-available-p)
-    (require 'gnutls)
-    (customize-set-variable 'gnutls-verify-error t
-                            "Always verify on error.")
-    (customize-set-variable 'gnutls-min-prime-bits 3072
-                            "A sensible number for security.")
-    (customize-set-variable
-     'gnutls-algorithm-priority
-     (let ((supports-tls1.3 (and (version< "26.3" emacs-version)
-                                 (>= libgnutls-version 30605)
-                                 (not hgs-is-windows))))
+  ;; We must assume not even use-package is available
+
+  (with-eval-after-load 'gnutls
+    ;; gnutls - Built-in feature for Emacs TLS support
+    (when (and (fboundp 'gnutls-available-p)
+               (gnutls-available-p))
+      (customize-set-variable 'gnutls-verify-error t)
+      (customize-set-variable 'gnutls-min-prime-bits 3072
+                              "Use a stronger min DH prime size.")
+      (customize-set-variable
+       'gnutls-algorithm-priority
        (concat "SECURE192:+SECURE128:-VERS-ALL"
-               ;; Use TLS 1.3 if GnuTLS is both available & high enough version
-               (if supports-tls1.3 ":+VERS-TLS1.3" nil)
-               ":+VERS-TLS1.2"))
-     "Set a relatively secure default priority list of cipher algorithms."))
-  ;; Non-GnuTLS path - Note that `tls' is deprecated, so this may no longer work
-  ;; in future versions
-  (when (require 'tls nil 'noerror)
-    (customize-set-variable 'tls-checktrust t
-                            "We should accept un-trusted certificates.")
+               (when (>= libgnutls-version 30605) ":+VERS-TLS1.3")
+               ":+VERS-TLS1.2")
+       "Use a stronger default list of cipher algorithms.")))
+
+  (with-eval-after-load 'tls
+    ;; tls - Legacy built-in Emacs TLS support using external programs
+    (customize-set-variable 'tls-checktrust t "Only accept trusted certs.")
     (customize-set-variable
      'tls-program
-     '(;; Emacs will use gnutls by default if built with it, but we prefer
-       ;; openssl when it isn't.
-       "openssl s_client -connect %h:%p -CAfile %t -nbio -no_ssl3 -no_tls1 \
--no_tls1_1 -ign_eof"
-       ;; Use gnutls if we can't use openssl
+     '("openssl s_client -connect %h:%p -CAfile %t -min_protocol TLSv1.2 \
+-verify_return_error -verify_hostname %h -nbio -ign_eof"
        "gnutls-cli -p %p --dh-bits=3072 --ocsp -x509cafile=%t --strict-tofu \
 --priority='SECURE192:+SECURE128:-VERS-ALL:+VERS-TLS1.3:+VERS-TLS1.2' %h"
        ;; If all else fails...
        "gnutls-cli -p %p %h")
-     "Sensible TLS program invocations (in-order of priority) when GnuTLS isn't
-enabled.")))
+     "Prefer openssl, only fall back to gnutls-cli if we have no choice.")))
 
 ;; Run frame customization hooks all in one place
 (defun hgs--new-frame-setup (&optional frame)
