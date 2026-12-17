@@ -19,7 +19,7 @@
 (require 'hgs-core)
 
 ;; Redirect native generated code cache
-(when (fboundp 'startup-redirect-eln-cache)
+(when (fboundp #'startup-redirect-eln-cache)
   (startup-redirect-eln-cache
    (expand-file-name hgs-emacs-cache-directory)))
 
@@ -623,7 +623,7 @@ nil, 'prepend or 'append."
 
   :config
   ;; Set standard encodings
-  (when (fboundp 'set-charset-priority)
+  (when (fboundp #'set-charset-priority)
     (set-charset-priority 'unicode))
   (prefer-coding-system 'utf-8)
   (setq locale-coding-system 'utf-8)
@@ -1430,8 +1430,8 @@ a small performance hit, and forcibly hardwrap lines if they get too long."
                (propertize "eshell" 'face '(:inherit eshell-prompt)))
        (format (propertize "<%s>" 'face '(:foreground "red"))
                path)
-       (when-let ((branch (and (executable-find "git")
-                               (car (vc-git-branches)))))
+       (when-let* ((branch (and (executable-find "git")
+                                (car (vc-git-branches)))))
          (format (propertize "(%s)" 'face '(:foreground "blue"))
                  branch))
        (propertize (if (zerop (user-uid))
@@ -1564,7 +1564,7 @@ Will use the current buffer unless `BUFFER-TO-CHECK' is non-nil,
 in which case it will be used."
     (let ((channel-buffer (or buffer-to-check (current-buffer))))
       (with-current-buffer channel-buffer
-        (or (and (fboundp 'erc-network-name) (erc-network-name))
+        (or (and (fboundp #'erc-network-name) (erc-network-name))
             (erc-shorten-server-name
              (or erc-server-announced-name
                  erc-session-server))))))
@@ -2882,7 +2882,7 @@ Combines dabbrev/elisp completion followed by dict/file fallback."
   :ensure nil
   :demand t
   ;; treesit.el is an integrated part of emacs >= 29
-  :when (and (fboundp 'treesit-available-p)
+  :when (and (fboundp #'treesit-available-p)
              (treesit-available-p)
              (version< emacs-version "31.1"))
   :diminish
@@ -2900,7 +2900,7 @@ Combines dabbrev/elisp completion followed by dict/file fallback."
   :demand t
   ;; From 31.1, treesit.el supports automatic activation & installation of
   ;; `*-ts-mode's and grammars respectively
-  :when (and (fboundp 'treesit-available-p)
+  :when (and (fboundp #'treesit-available-p)
              (treesit-available-p)
              (version<= "31.1" emacs-version))
 
@@ -2915,7 +2915,7 @@ treesitter grammars."))
 (use-package c-ts-mode
   :ensure nil
   :defer t
-  :when (and (fboundp 'treesit-available-p)
+  :when (and (fboundp #'treesit-available-p)
              (treesit-available-p)
              (or (treesit-language-available-p 'c)
                  (treesit-language-available-p 'cpp)))

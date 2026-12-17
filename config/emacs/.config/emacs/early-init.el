@@ -41,11 +41,11 @@
 ;; Needed to force emacs to not use stale bytecode
 (customize-set-variable 'load-prefer-newer t)
 
-(if (fboundp 'json-serialize)
+(if (fboundp #'json-serialize)
     (message "Native JSON is available.")
   (message "Native JSON is not available."))
 
-(if (and (fboundp 'native-comp-available-p)
+(if (and (fboundp #'native-comp-available-p)
          (native-comp-available-p))
     (progn
       (message "Native compilation is available.")
@@ -53,8 +53,10 @@
       (customize-set-variable 'native-comp-async-report-warnings-errors
                               'silent)
       ;; Enable deferred compilation by default, reasonably early
-      (when (boundp 'native-comp-deferred-compilation)
-        (customize-set-variable 'native-comp-deferred-compilation t)))
+      (if (boundp 'native-comp-jit-compilation)
+          (setq 'native-comp-jit-compilation)
+        (when (boundp 'native-comp-deferred-compilation)
+          (setq 'native-comp-deferred-compilation t))))
   (message "Native compilation is not available."))
 
 ;; Stop package.el from starting by default
@@ -90,7 +92,7 @@
 (define-key special-event-map [config-changed-event] 'ignore)
 
 ;; Improves latency with child-frames
-(when (fboundp 'pgtk-wait-for-event-timeout)
+(when (fboundp #'pgtk-wait-for-event-timeout)
   (setq pgtk-wait-for-event-timeout 0.001))
 
 ;; Unneeded

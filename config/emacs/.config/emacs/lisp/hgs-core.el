@@ -141,7 +141,7 @@ else significant - especially downloading packages."
 
   (with-eval-after-load 'gnutls
     ;; gnutls - Built-in feature for Emacs TLS support
-    (when (and (fboundp 'gnutls-available-p)
+    (when (and (fboundp #'gnutls-available-p)
                (gnutls-available-p))
       (customize-set-variable 'gnutls-verify-error t)
       (customize-set-variable 'gnutls-min-prime-bits 3072
