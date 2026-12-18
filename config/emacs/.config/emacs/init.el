@@ -211,10 +211,10 @@
      :host github
      :repo "oantolin/embark"))
   (straight-use-package
-   '(flyspell-correct
+   '(jinx
      :type git
      :host github
-     :repo "d12frosted/flyspell-correct"))
+     :repo "minad/jinx"))
   (straight-use-package
    '(solarized-theme
      :type git
@@ -1457,23 +1457,19 @@ a small performance hit, and forcibly hardwrap lines if they get too long."
   (eshell-scroll-to-bottom-on-input 'this)
   (eshell-scroll-to-bottom-on-output nil))
 
-(use-package flyspell
+(use-package jinx
   :ensure nil
   :defer t
-  :when (executable-find "aspell")
-
-  :diminish
-  flyspell-mode
-  flyspell-prog-mode
+  ;; Requires libenchant
+  :when (and hgs-has-dynamic-module-support
+             (version<= "29" emacs-version))
 
   :hook
-  (text-mode . flyspell-mode)
-  (prog-mode . flyspell-prog-mode)
+  ((prog-mode text-mode conf-mode) . jinx-mode)
 
-  :custom
-  (ispell-program-name "aspell")
-  (ispell-extra-args
-   '("--sug-mode=ultra" "--lang=en_US")))
+  :bind
+  (:map global-map
+        ([remap ispell-word] ("Correct spelling" . jinx-correct))))
 
 (use-package epa
   :ensure nil
@@ -2600,20 +2596,6 @@ support.")
    0.8
    "Delay before popping up collection."))
 
-(use-package flyspell-correct
-  :ensure nil
-  :defer t
-
-  :after
-  (:all flyspell)
-
-  :bind
-  (:map global-map
-        ("C-c $" ("Correction-at-point" . flyspell-correct-at-point)))
-
-  :custom
-  (flyspell-correct-highlight t "Highlight word being corrected."))
-
 (use-package solarized-theme
   :ensure nil
   :demand t
@@ -3210,6 +3192,7 @@ snake_case, Snake_Case, camelCase, PascalCase, and UPPER_CASE."
 (use-package ghostel
   :ensure nil
   :defer t
+  ;; Requires libghostty
   :when hgs-has-dynamic-module-support
 
   :hook
